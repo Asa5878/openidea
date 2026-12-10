@@ -761,12 +761,6 @@
   -webkit-user-select: none;
   user-select: none;
 }
-.markdown :global(.mermaid-output svg[data-natural-width]) {
-  display: block;
-  margin: 0 var(--mermaid-margin-right, auto) 0 var(--mermaid-margin-left, auto);
-  width: calc(min(var(--diagram-width), 100%) * var(--markdown-zoom-scale, 1));
-  height: auto;
-}
 .markdown :global([data-mermaid-state="error"] > .mermaid-output) {
   margin-top: 6px;
   padding: 6px 10px;
@@ -2569,6 +2563,9 @@
   min-height: var(--h-row);
   padding: 2px var(--space-2);
   font-size: var(--fs-small);
+}
+.activityStrip + .background {
+  margin-block-start: calc(-1 * var(--space-1));
 }
 .activityStripMain {
   display: flex;
