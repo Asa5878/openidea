@@ -86,6 +86,12 @@ jobs:
         run: |
           echo "updater=$([ -n "$UPDATER_KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "apple=$([ -n "$APPLE_ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      # Forks have no signing key; the updater artifacts would fail the build.
+      - name: Drop updater artifacts (unsigned build)
+        if: steps.signing.outputs.updater != 'true'
+        run: |
+          jq '.bundle.createUpdaterArtifacts = false' src-tauri/tauri.conf.json > tauri.conf.json
+          mv tauri.conf.json src-tauri/tauri.conf.json
       - name: Compile for signing
         if: steps.signing.outputs.updater == 'true'
         run: pnpm exec tauri build --no-bundle --target ${{ matrix.target }}
