@@ -53,7 +53,7 @@ jobs:
       matrix:
         include:
           - name: macOS arm64
-            os: macos-latest
+            os: macos-15-intel # Intel pool: the arm64 pool refuses to allocate
             target: aarch64-apple-darwin
     runs-on: ${{ matrix.os }}
     steps:
