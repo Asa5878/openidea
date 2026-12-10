@@ -117,14 +117,12 @@ jobs:
           uploadUpdaterJson: false
       - name: Build (unsigned)
         if: steps.signing.outputs.updater != 'true'
-        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          releaseId: ${{ inputs.release_id }}
-          tagName: ${{ env.TAG }}
-          args: --target ${{ matrix.target }}
-          uploadUpdaterJson: false
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pnpm tauri build --target ${{ matrix.target }}
+          gh release upload "$TAG" \
+            target/${{ matrix.target }}/release/bundle/dmg/*.dmg --clobber
       # tauri-action notarizes the .app but not the DMG around it; notarize and
       # staple the DMG too, then replace the uploaded asset.
       - name: Notarize DMG
