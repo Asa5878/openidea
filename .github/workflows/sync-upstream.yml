@@ -24,3 +24,5 @@ jobs:
           git -c user.name=github-actions -c user.email=actions@github.com \
             merge --no-edit upstream/main
           git push origin main
+      - if: failure()
+        run: git diff --name-only --diff-filter=U
