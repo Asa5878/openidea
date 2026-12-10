@@ -1,0 +1,40 @@
+name: Mirror upstream releases
+
+# A release in the upstream repo is a tag push there; mirroring that tag here
+# runs this fork's release.yml for it. GITHUB_TOKEN pushes do not trigger
+# workflows, so the tag push authenticates with FORK_SYNC_TOKEN (a token with
+# Contents: Read and write on this fork).
+on:
+  schedule: [{ cron: "23 * * * *" }] # UTC, hourly
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: mirror-upstream-releases
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - name: Mirror the latest upstream release tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORK_SYNC_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FORK_SYNC_TOKEN" ]; then
+            echo "::warning::FORK_SYNC_TOKEN is not set: nothing is mirrored"
+            exit 0
+          fi
+          upstream=l0ng-ai/openidea
+          # releases/latest skips drafts and prereleases (nightlies).
+          tag=$(gh api "repos/$upstream/releases/latest" --jq .tag_name)
+          if git ls-remote --tags origin "refs/tags/$tag" | grep -q .; then
+            echo "$tag is already in this fork"
+            exit 0
+          fi
+          git fetch --no-tags "https://github.com/$upstream.git" "refs/tags/$tag:refs/tags/$tag"
+          git push "https://x-access-token:$FORK_SYNC_TOKEN@github.com/${{ github.repository }}.git" "refs/tags/$tag"
